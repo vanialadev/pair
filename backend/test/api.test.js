@@ -240,3 +240,25 @@ test('lista de desejos: o par vê e marca comprado, o dono nunca vê a marca', a
   await call('DELETE', `/wishes/${id}`, { token: ana.token });
   assert.equal((await call('GET', '/wishes', { token: ana.token })).json().mine.length, 0);
 });
+
+test('pensando em você: um toque avisa o par, conta a semana e tem intervalo', async () => {
+  const ana = await signUp('hugana');
+  const leo = await signUp('hugleo');
+  assert.equal((await call('POST', '/hugs', { token: ana.token })).statusCode, 409);
+  await call('POST', '/couple', { token: leo.token, body: { code: ana.profile.inviteCode } });
+  sent.length = 0;
+
+  const first = await call('POST', '/hugs', { token: ana.token });
+  assert.equal(first.statusCode, 201);
+  assert.deepEqual([first.json().sent, first.json().received], [1, 0]);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].message.body, /Hugana|hugana|pensando em você/i);
+
+  const again = await call('POST', '/hugs', { token: ana.token });
+  assert.equal(again.json().sent, 1, 'toque seguido não conta de novo');
+  assert.equal(sent.length, 1, 'nem avisa de novo');
+
+  const theirs = await call('GET', '/hugs', { token: leo.token });
+  assert.deepEqual([theirs.json().sent, theirs.json().received], [0, 1]);
+  assert.ok(theirs.json().lastReceivedAt);
+});

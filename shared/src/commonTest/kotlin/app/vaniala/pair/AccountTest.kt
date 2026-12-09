@@ -204,6 +204,28 @@ class AccountTest {
     }
 
     @Test
+    fun hugsLoadAndSend() = runTest {
+        val seen = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            seen += "${request.method.value} ${request.url.encodedPath}"
+            when {
+                request.url.host == "identitytoolkit.googleapis.com" -> respond(tokens, headers = json)
+                request.url.encodedPath == "/hugs" -> respond(
+                    """{"sent":2,"received":3,"lastReceivedAt":"2026-12-09T12:00:00.000Z"}""", HttpStatusCode.OK, json,
+                )
+                else -> respond(profile, headers = json)
+            }
+        }
+        val ana = account(MemorySession(), MemorySession(), engine)
+        assertNull(ana.login("ana@exemplo.com", "senha-de-teste"))
+        assertNull(ana.loadHugs())
+        assertEquals(3, ana.hugs.received)
+        assertNull(ana.sendHug())
+        assertEquals(2, ana.hugs.sent)
+        assertEquals("POST /hugs", seen.last())
+    }
+
+    @Test
     fun wishListsLoadSaveAndMarkBought() = runTest {
         val seen = mutableListOf<String>()
         val lists = """{"mine":[{"id":1,"title":"Perfume","kind":"gift","note":"o azul"}],

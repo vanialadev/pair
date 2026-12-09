@@ -30,6 +30,7 @@ final class AppModel: ObservableObject {
     @Published var locked = false
     @Published var events: [CoupleEvent] = []
     @Published var wishes = WishLists(mine: [], partner: [])
+    @Published var hugs = Hugs(sent: 0, received: 0, lastReceivedAt: nil)
     @Published var deviceLogin: DeviceLogin?
     @Published var themeMode: ThemeMode {
         didSet { defaults.set(themeMode.rawValue, forKey: "theme") }
@@ -95,6 +96,14 @@ final class AppModel: ObservableObject {
         do { return try await account.deleteEvent(id: id) } catch { return "Algo deu errado. Tente de novo." }
     }
 
+    func loadHugs() async -> String? {
+        defer { hugs = account.hugs }
+        do { return try await account.loadHugs() } catch { return "Algo deu errado. Tente de novo." }
+    }
+    func sendHug() async -> String? {
+        defer { hugs = account.hugs }
+        do { return try await account.sendHug() } catch { return "Algo deu errado. Tente de novo." }
+    }
     func loadWishes() async -> String? {
         defer { wishes = account.wishes }
         do { return try await account.loadWishes() } catch { return "Algo deu errado. Tente de novo." }
@@ -125,6 +134,7 @@ final class AppModel: ObservableObject {
         profile = nil
         events = []
         wishes = WishLists(mine: [], partner: [])
+        hugs = Hugs(sent: 0, received: 0, lastReceivedAt: nil)
         locked = false
     }
 

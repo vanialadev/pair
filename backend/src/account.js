@@ -3,6 +3,7 @@ import { sha256 } from './crypto.js';
 import { inviteCode } from './invite.js';
 import { eventRoutes } from './events.js';
 import { wishRoutes } from './wishes.js';
+import { hugRoutes } from './hugs.js';
 import { profileOf } from './profile.js';
 
 class Taken extends Error {}
@@ -78,6 +79,7 @@ export async function accountRoutes(app, { db, verifier, authLimit, pusher }) {
 
   eventRoutes(app, { db });
   wishRoutes(app, { db });
+  hugRoutes(app, { db, pusher });
 
   const join = {
     config: { rateLimit: { max: authLimit, timeWindow: '1 minute' } },

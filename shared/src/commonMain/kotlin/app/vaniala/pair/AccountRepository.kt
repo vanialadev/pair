@@ -211,6 +211,14 @@ class AccountRepository(
         events = send(HttpMethod.Get, "/events").body()
     }
 
+    /** "Pensando em você": quantos carinhos cada um mandou nos últimos 7 dias. */
+    var hugs: Hugs = Hugs()
+        private set
+
+    suspend fun loadHugs(): String? = errorOf { hugs = send(HttpMethod.Get, "/hugs").body() }
+
+    suspend fun sendHug(): String? = errorOf { hugs = send(HttpMethod.Post, "/hugs").body() }
+
     /** Lista de desejos: a minha (sem marca de comprado) e a do par (com a marca). */
     var wishes: WishLists = WishLists(emptyList(), emptyList())
         private set

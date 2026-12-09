@@ -12,6 +12,9 @@ struct HomeView: View {
                 if profile.partner == nil {
                     ConnectSection(inviteCode: profile.inviteCode)
                 }
+                if let partner = profile.partner {
+                    HugSection(partnerName: partner.name)
+                }
                 if profile.partner != nil, let next = EventsKt.upcoming(model.events) {
                     Section {
                         NavigationLink { CalendarView() } label: {
@@ -55,7 +58,7 @@ struct HomeView: View {
             // O par pode ter acabado de se conectar. Sem internet, vale o que está salvo.
             .task {
                 _ = await model.refresh()
-                if profile.partner != nil { _ = await model.loadEvents() }
+                if profile.partner != nil { _ = await model.loadEvents(); _ = await model.loadHugs() }
             }
             .refreshable { _ = await model.refresh() }
         }
@@ -79,6 +82,24 @@ private struct ConnectSection: View {
                 .autocorrectionDisabled()
             ActionButton("Conectar") { await model.connect(code: code) }
                 .buttonStyle(.borderless)
+        }
+    }
+}
+
+/// "Pensando em você": um toque manda carinho ao par; mostra os carinhos da semana.
+private struct HugSection: View {
+    @EnvironmentObject var model: AppModel
+    let partnerName: String
+    @State private var sent = false
+
+    var body: some View {
+        Section {
+            Button(sent ? "💕 Carinho enviado" : "💕 Pensando em você") {
+                Task { _ = await model.sendHug(); sent = true }
+            }
+            .frame(maxWidth: .infinity)
+            Text("Nesta semana: você mandou \(model.hugs.sent), \(partnerName) mandou \(model.hugs.received).")
+                .font(.subheadline).foregroundStyle(.secondary)
         }
     }
 }

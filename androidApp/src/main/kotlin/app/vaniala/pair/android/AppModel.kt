@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import app.vaniala.pair.AccountRepository
 import app.vaniala.pair.CoupleEvent
 import app.vaniala.pair.EventKind
+import app.vaniala.pair.Hugs
 import app.vaniala.pair.WishKind
 import app.vaniala.pair.WishLists
 import app.vaniala.pair.PairStore
@@ -33,6 +34,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     var events by mutableStateOf<List<CoupleEvent>>(emptyList())
         private set
     var wishes by mutableStateOf(WishLists(emptyList(), emptyList()))
+    var hugs by mutableStateOf(Hugs())
         private set
     var themeMode by mutableStateOf(ThemeMode.entries.firstOrNull { it.name == settings.getString("theme", null) } ?: ThemeMode.SYSTEM)
         private set
@@ -60,6 +62,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         account.saveEvent(id, title, day, kind, yearly).also { events = account.events }
     suspend fun deleteEvent(id: Int) = account.deleteEvent(id).also { events = account.events }
 
+    suspend fun loadHugs() = account.loadHugs().also { hugs = account.hugs }
+    suspend fun sendHug() = account.sendHug().also { hugs = account.hugs }
     suspend fun loadWishes() = account.loadWishes().also { wishes = account.wishes }
     suspend fun saveWish(id: Int?, title: String, kind: WishKind, note: String) =
         account.saveWish(id, title, kind, note).also { wishes = account.wishes }
@@ -75,6 +79,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         profile = null
         events = emptyList()
         wishes = WishLists(emptyList(), emptyList())
+        hugs = Hugs()
         locked = false
     }
 

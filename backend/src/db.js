@@ -45,6 +45,13 @@ CREATE TABLE IF NOT EXISTS wishes (
   bought     boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+-- "Pensando em você": cada toque é um carinho enviado ao par.
+CREATE TABLE IF NOT EXISTS hugs (
+  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  couple_id  integer NOT NULL REFERENCES couples(id) ON DELETE CASCADE,
+  from_id    integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
 -- Lembretes já enviados, para não repetir se o servidor reiniciar.
 CREATE TABLE IF NOT EXISTS event_notices (
   event_id integer NOT NULL REFERENCES events(id) ON DELETE CASCADE,

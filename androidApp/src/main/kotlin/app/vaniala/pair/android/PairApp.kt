@@ -24,6 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -100,7 +102,7 @@ private fun HomeScreen(
     // Atualiza ao abrir: o par pode ter acabado de se conectar. Sem internet, vale o que está salvo.
     LaunchedEffect(Unit) {
         model.refresh()
-        if (model.profile?.partner != null) model.loadEvents()
+        if (model.profile?.partner != null) { model.loadEvents(); model.loadHugs() }
     }
     Page {
         Text(
@@ -116,6 +118,7 @@ private fun HomeScreen(
                 }
             }
         }
+        if (profile.partner != null) HugCard(model, profile.partner!!.name)
         CardCategory.entries.forEach { category ->
             MaterialCard(onClick = { onPlay(category) }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp)) {
@@ -194,6 +197,25 @@ private fun FavoritesScreen(store: PairStore) {
                     }) { Text("Remover") }
                 }
             }
+        }
+    }
+}
+
+/** "Pensando em você": um toque manda carinho ao par; mostra os carinhos da semana. */
+@Composable
+private fun HugCard(model: AppModel, partnerName: String) {
+    val scope = rememberCoroutineScope()
+    var sent by remember { mutableStateOf(false) }
+    MaterialCard(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { scope.launch { model.sendHug(); sent = true } },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (sent) "💕 Carinho enviado" else "💕 Pensando em você") }
+            Text(
+                "Nesta semana: você mandou ${model.hugs.sent}, $partnerName mandou ${model.hugs.received}.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
