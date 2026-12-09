@@ -87,7 +87,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				CODE_SIGN_ENTITLEMENTS = Pair.entitlements;
-				API_URL = "http://localhost:3000";
+				API_URL = "https://pair-api-ozov.onrender.com";
 				INFOPLIST_KEY_CFBundleDisplayName = Pair;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -110,7 +110,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				CODE_SIGN_ENTITLEMENTS = Pair.entitlements;
-				API_URL = "http://localhost:3000";
+				API_URL = "https://pair-api-ozov.onrender.com";
 				INFOPLIST_KEY_CFBundleDisplayName = Pair;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

@@ -32,3 +32,8 @@ Estes arquivos ficam só no seu computador (estão no `.gitignore`). Ao clonar o
 - `iosApp/iosApp/GoogleService-Info.plist` ← de `GoogleService-Info.plist.example` (não é usado na compilação, só guardado)
 - `iosApp/Firebase.xcconfig` ← de `Firebase.xcconfig.example` (chave da API e ids do app iOS)
 - `backend/.env` ← de `.env.example`; a chave de serviço (`FIREBASE_SERVICE_ACCOUNT`) fica só aí e no Render, nunca em arquivo do projeto.
+
+## Qual servidor os apps usam
+Por padrão, o de produção (`https://pair-api-ozov.onrender.com`). Para usar o do computador (`cd backend && npm start`):
+- Android: `./gradlew :androidApp:assembleDebug -PapiUrl=http://localhost:3000` e `adb reverse tcp:3000 tcp:3000`.
+- iOS: troque `API_URL` por `http://localhost:3000` nas configurações do alvo Pair, no Xcode.

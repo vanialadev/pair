@@ -16,8 +16,8 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1"
-        // Padrão: backend no computador, alcançado pelo cabo com `adb reverse tcp:3000 tcp:3000`.
-        val apiUrl = providers.gradleProperty("apiUrl").getOrElse("http://localhost:3000")
+        // Padrão: servidor de produção. Para usar o do computador: ./gradlew ... -PapiUrl=http://localhost:3000 (com `adb reverse tcp:3000 tcp:3000`).
+        val apiUrl = providers.gradleProperty("apiUrl").getOrElse("https://pair-api-ozov.onrender.com")
         buildConfigField("String", "API_URL", "\"$apiUrl\"")
         // Chave pública do app no Firebase (a mesma do google-services.json; não é segredo).
         val firebaseKey = Regex("\"current_key\"\\s*:\\s*\"([^\"]+)\"")
