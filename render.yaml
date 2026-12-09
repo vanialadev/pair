@@ -1,0 +1,33 @@
+# Blueprint do Render: servidor do Pair com deploy automático a cada push na branch main.
+services:
+  - type: web
+    name: pair-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "true"
+      - key: FIREBASE_PROJECT_ID
+        value: pair-c15a7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pair-db
+          property: connectionString
+      # Chave de serviço do Firebase (JSON em uma linha). Preencha no painel do Render; nunca no git.
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+
+databases:
+  - name: pair-db
+    plan: free
