@@ -1,5 +1,6 @@
 name: Deploy no Render
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ['backend/**', 'render.yaml']
