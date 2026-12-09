@@ -1,0 +1,5 @@
+// Copie para Firebase.xcconfig (que o git ignora) e preencha com os valores do GoogleService-Info.plist.
+FIREBASE_API_KEY = COLE_A_CHAVE_DA_API_AQUI
+FIREBASE_APP_ID = 1:000000000000:ios:0000000000000000
+FIREBASE_SENDER_ID = 000000000000
+FIREBASE_PROJECT_ID = seu-projeto

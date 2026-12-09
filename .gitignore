@@ -1,0 +1,23 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+.DS_Store
+xcuserdata/
+backend/node_modules/
+backend/.env
+backend/.data/
+
+# Configuração do Firebase e chaves: nunca vão para o git (use os arquivos .example como modelo)
+androidApp/google-services.json
+iosApp/iosApp/GoogleService-Info.plist
+iosApp/Firebase.xcconfig
+*firebase-adminsdk*.json
+*serviceAccount*.json
+*.p8
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
