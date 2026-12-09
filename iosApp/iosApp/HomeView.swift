@@ -43,7 +43,10 @@ struct HomeView: View {
                     }
                 }
                 Section {
-                    if profile.partner != nil { NavigationLink("📅 Calendário") { CalendarView() } }
+                    if let partner = profile.partner {
+                        NavigationLink("📅 Calendário") { CalendarView() }
+                        NavigationLink("🎁 Lista de desejos") { WishesView(partnerName: partner.name) }
+                    }
                     NavigationLink("♥ Favoritas") { FavoritesView(store: store) }
                     NavigationLink("Ajustes") { SettingsView(profile: profile) }
                 }

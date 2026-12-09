@@ -29,6 +29,7 @@ final class AppModel: ObservableObject {
     @Published var profile: Profile?
     @Published var locked = false
     @Published var events: [CoupleEvent] = []
+    @Published var wishes = WishLists(mine: [], partner: [])
     @Published var deviceLogin: DeviceLogin?
     @Published var themeMode: ThemeMode {
         didSet { defaults.set(themeMode.rawValue, forKey: "theme") }
@@ -94,6 +95,24 @@ final class AppModel: ObservableObject {
         do { return try await account.deleteEvent(id: id) } catch { return "Algo deu errado. Tente de novo." }
     }
 
+    func loadWishes() async -> String? {
+        defer { wishes = account.wishes }
+        do { return try await account.loadWishes() } catch { return "Algo deu errado. Tente de novo." }
+    }
+    func saveWish(id: Int32?, title: String, kind: WishKind, note: String) async -> String? {
+        defer { wishes = account.wishes }
+        do { return try await account.saveWish(id: id.map { KotlinInt(int: $0) }, title: title, kind: kind, note: note) }
+        catch { return "Algo deu errado. Tente de novo." }
+    }
+    func deleteWish(id: Int32) async -> String? {
+        defer { wishes = account.wishes }
+        do { return try await account.deleteWish(id: id) } catch { return "Algo deu errado. Tente de novo." }
+    }
+    func setBought(id: Int32, bought: Bool) async -> String? {
+        defer { wishes = account.wishes }
+        do { return try await account.setBought(id: id, bought: bought) } catch { return "Algo deu errado. Tente de novo." }
+    }
+
     func loginWithDevice() async -> String? { await sync { try await self.account.loginWithDevice() } }
 
     func logout() {
@@ -105,6 +124,7 @@ final class AppModel: ObservableObject {
         }
         profile = nil
         events = []
+        wishes = WishLists(mine: [], partner: [])
         locked = false
     }
 

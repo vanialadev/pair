@@ -24,7 +24,7 @@ Falta decidir onde guardar as fotos (Firebase Storage é o candidato).
 ## Ideias para o casal (detalhadas)
 1. **Calendário do casal** (FEITO no código: servidor, Android e iOS; falta testar em aparelho): aniversário de namoro/casamento, aniversário de cada um, viagens. Contagem regressiva na home ("faltam 12 dias") e push 1 semana e 1 dia antes. Os dois veem e editam.
 2. **Pergunta do dia sincronizada** (fase 3): uma pergunta nova por dia para os dois; a resposta do outro só aparece depois da sua; histórico salvo para reler; push "seu amor já respondeu".
-3. **Lista de desejos** (fase 2): cada um mantém a sua (presentes, lugares); o par vê a do outro; "comprado" fica escondido de quem é dono da lista.
+3. **Lista de desejos** (FEITO no código: servidor, Android e iOS; o servidor nunca manda a marca "comprado" ao dono): cada um mantém a sua (presentes, lugares); o par vê a do outro; "comprado" fica escondido de quem é dono da lista.
 4. **Botão "Pensando em você"** (fase 3): um toque na home manda carinho (push + animação); contador de carinhos da semana; modo distância com contagem até o próximo encontro, digitada pelo casal.
 5. **Linha do tempo "Nossa história"** (fase 3 ou 4): marcos com foto e data (Storage); notificação "Hoje faz X anos"; alimenta os cartões da fase 4, só o que o casal escolher.
 6. **Widget do casal** (fase 2 ou 3): foto dos dois, dias juntos e próxima contagem na tela inicial; toque abre a home. (iOS: WidgetKit; Android: Glance.)

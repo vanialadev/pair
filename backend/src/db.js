@@ -34,6 +34,17 @@ CREATE TABLE IF NOT EXISTS events (
   yearly     boolean NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Lista de desejos: cada pessoa tem a sua; o par vê e marca "comprado" (o dono nunca vê essa marca).
+CREATE TABLE IF NOT EXISTS wishes (
+  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  couple_id  integer NOT NULL REFERENCES couples(id) ON DELETE CASCADE,
+  owner_id   integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title      text NOT NULL,
+  kind       text NOT NULL,
+  note       text NOT NULL DEFAULT '',
+  bought     boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
 -- Lembretes já enviados, para não repetir se o servidor reiniciar.
 CREATE TABLE IF NOT EXISTS event_notices (
   event_id integer NOT NULL REFERENCES events(id) ON DELETE CASCADE,

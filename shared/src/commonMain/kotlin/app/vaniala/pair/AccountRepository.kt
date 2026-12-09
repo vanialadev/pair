@@ -46,6 +46,12 @@ private data class PushTokenBody(val token: String)
 private data class EventBody(val title: String, val day: String, val kind: EventKind, val yearly: Boolean)
 
 @Serializable
+private data class WishBody(val title: String, val kind: WishKind, val note: String)
+
+@Serializable
+private data class BoughtBody(val bought: Boolean)
+
+@Serializable
 private data class ErrorBody(val error: String)
 
 // Firebase Auth (API REST): quem guarda e confere a senha é o Google, não o nosso servidor.
@@ -203,6 +209,31 @@ class AccountRepository(
     suspend fun deleteEvent(id: Int): String? = errorOf {
         send(HttpMethod.Delete, "/events/$id")
         events = send(HttpMethod.Get, "/events").body()
+    }
+
+    /** Lista de desejos: a minha (sem marca de comprado) e a do par (com a marca). */
+    var wishes: WishLists = WishLists(emptyList(), emptyList())
+        private set
+
+    suspend fun loadWishes(): String? = errorOf { wishes = send(HttpMethod.Get, "/wishes").body() }
+
+    suspend fun saveWish(id: Int?, title: String, kind: WishKind, note: String): String? =
+        if (title.isBlank()) "Escreva o que você quer."
+        else errorOf {
+            val payload = WishBody(title.trim(), kind, note.trim())
+            if (id == null) send(HttpMethod.Post, "/wishes", payload) else send(HttpMethod.Put, "/wishes/$id", payload)
+            wishes = send(HttpMethod.Get, "/wishes").body()
+        }
+
+    suspend fun deleteWish(id: Int): String? = errorOf {
+        send(HttpMethod.Delete, "/wishes/$id")
+        wishes = send(HttpMethod.Get, "/wishes").body()
+    }
+
+    /** Só vale para desejos do par. */
+    suspend fun setBought(id: Int, bought: Boolean): String? = errorOf {
+        send(HttpMethod.Post, "/wishes/$id/bought", BoughtBody(bought))
+        wishes = send(HttpMethod.Get, "/wishes").body()
     }
 
     /** Diz ao servidor para qual aparelho mandar notificações. Sem login, não faz nada (chamar de novo depois de entrar). */

@@ -39,7 +39,7 @@ import app.vaniala.pair.PairStore
 import app.vaniala.pair.Profile
 import app.vaniala.pair.upcoming
 
-private enum class Screen { HOME, FAVORITES, SETTINGS, CALENDAR }
+private enum class Screen { HOME, FAVORITES, SETTINGS, CALENDAR, WISHES }
 
 @Composable
 fun PairApp(model: AppModel) {
@@ -72,6 +72,7 @@ private fun SignedIn(model: AppModel, profile: Profile) {
     when {
         screen == Screen.SETTINGS -> SettingsScreen(model)
         screen == Screen.CALENDAR -> CalendarScreen(model)
+        screen == Screen.WISHES -> WishesScreen(model, profile.partner?.name ?: "seu par")
         screen == Screen.FAVORITES -> FavoritesScreen(store)
         playing != null -> GameScreen(store, playing, profile.couple)
         else -> HomeScreen(
@@ -79,6 +80,7 @@ private fun SignedIn(model: AppModel, profile: Profile) {
             profile = profile,
             onPlay = { category = it },
             onCalendar = { screen = Screen.CALENDAR },
+            onWishes = { screen = Screen.WISHES },
             onFavorites = { screen = Screen.FAVORITES },
             onSettings = { screen = Screen.SETTINGS },
         )
@@ -91,6 +93,7 @@ private fun HomeScreen(
     profile: Profile,
     onPlay: (CardCategory) -> Unit,
     onCalendar: () -> Unit,
+    onWishes: () -> Unit,
     onFavorites: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -122,6 +125,7 @@ private fun HomeScreen(
             }
         }
         if (profile.partner != null) OutlinedButton(onClick = onCalendar, modifier = Modifier.fillMaxWidth()) { Text("📅 Calendário") }
+        if (profile.partner != null) OutlinedButton(onClick = onWishes, modifier = Modifier.fillMaxWidth()) { Text("🎁 Lista de desejos") }
         OutlinedButton(onClick = onFavorites, modifier = Modifier.fillMaxWidth()) { Text("♥ Favoritas") }
         TextButton(onClick = onSettings) { Text("Ajustes") }
     }

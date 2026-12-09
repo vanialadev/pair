@@ -202,4 +202,33 @@ class AccountTest {
         assertEquals("Já passou", at(-3).countdown)
         assertNull(listOf(at(-3)).upcoming())
     }
+
+    @Test
+    fun wishListsLoadSaveAndMarkBought() = runTest {
+        val seen = mutableListOf<String>()
+        val lists = """{"mine":[{"id":1,"title":"Perfume","kind":"gift","note":"o azul"}],
+            "partner":[{"id":2,"title":"Paris","kind":"place","note":"","bought":false}]}"""
+        val engine = MockEngine { request ->
+            seen += "${request.method.value} ${request.url.encodedPath} ${(request.body as? TextContent)?.text.orEmpty()}"
+            when {
+                request.url.host == "identitytoolkit.googleapis.com" -> respond(tokens, headers = json)
+                request.url.encodedPath == "/wishes" && request.method.value == "GET" -> respond(lists, headers = json)
+                request.url.encodedPath.startsWith("/wishes") && request.method.value == "DELETE" -> respond("", HttpStatusCode.NoContent)
+                request.url.encodedPath.startsWith("/wishes") -> respond("""{"id":1,"title":"x","kind":"gift","note":""}""", headers = json)
+                else -> respond(profile, headers = json)
+            }
+        }
+        val ana = account(MemorySession(), MemorySession(), engine)
+        assertNull(ana.login("ana@exemplo.com", "senha-de-teste"))
+        assertNull(ana.loadWishes())
+        assertNull(ana.wishes.mine[0].bought, "a minha lista não tem marca de comprado")
+        assertEquals(false, ana.wishes.partner[0].bought)
+        assertEquals(WishKind.PLACE, ana.wishes.partner[0].kind)
+        assertEquals("Escreva o que você quer.", ana.saveWish(null, " ", WishKind.GIFT, ""))
+        assertNull(ana.saveWish(null, "Perfume", WishKind.GIFT, "o azul"))
+        assertTrue(seen.any { it == "POST /wishes {\"title\":\"Perfume\",\"kind\":\"gift\",\"note\":\"o azul\"}" })
+        assertNull(ana.setBought(2, true))
+        assertTrue(seen.any { it == "POST /wishes/2/bought {\"bought\":true}" })
+        assertNull(ana.deleteWish(1))
+    }
 }

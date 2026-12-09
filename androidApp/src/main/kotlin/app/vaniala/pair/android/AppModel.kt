@@ -11,6 +11,8 @@ import androidx.lifecycle.viewModelScope
 import app.vaniala.pair.AccountRepository
 import app.vaniala.pair.CoupleEvent
 import app.vaniala.pair.EventKind
+import app.vaniala.pair.WishKind
+import app.vaniala.pair.WishLists
 import app.vaniala.pair.PairStore
 import app.vaniala.pair.SharedPreferencesStore
 import com.google.firebase.messaging.FirebaseMessaging
@@ -29,6 +31,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     var deviceLogin by mutableStateOf(account.deviceLogin)
         private set
     var events by mutableStateOf<List<CoupleEvent>>(emptyList())
+        private set
+    var wishes by mutableStateOf(WishLists(emptyList(), emptyList()))
         private set
     var themeMode by mutableStateOf(ThemeMode.entries.firstOrNull { it.name == settings.getString("theme", null) } ?: ThemeMode.SYSTEM)
         private set
@@ -56,6 +60,12 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         account.saveEvent(id, title, day, kind, yearly).also { events = account.events }
     suspend fun deleteEvent(id: Int) = account.deleteEvent(id).also { events = account.events }
 
+    suspend fun loadWishes() = account.loadWishes().also { wishes = account.wishes }
+    suspend fun saveWish(id: Int?, title: String, kind: WishKind, note: String) =
+        account.saveWish(id, title, kind, note).also { wishes = account.wishes }
+    suspend fun deleteWish(id: Int) = account.deleteWish(id).also { wishes = account.wishes }
+    suspend fun setBought(id: Int, bought: Boolean) = account.setBought(id, bought).also { wishes = account.wishes }
+
     fun logout() {
         viewModelScope.launch {
             // Tira este aparelho da conta que saiu, antes de apagar a sessão.
@@ -64,6 +74,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
         }
         profile = null
         events = emptyList()
+        wishes = WishLists(emptyList(), emptyList())
         locked = false
     }
 

@@ -205,3 +205,38 @@ test('calendário: lembra 7 e 1 dia antes, uma vez só', async () => {
   await sendEventReminders({ db, pusher: spy, now: new Date(Date.now() + 6 * 86_400_000) });
   assert.equal(calls.filter((c) => /Viagem/.test(c.message.body)).length, 2, 'e de novo na véspera');
 });
+
+test('lista de desejos: o par vê e marca comprado, o dono nunca vê a marca', async () => {
+  const ana = await signUp('wishana');
+  const leo = await signUp('wishleo');
+  assert.equal((await call('GET', '/wishes', { token: ana.token })).statusCode, 409);
+  await call('POST', '/couple', { token: leo.token, body: { code: ana.profile.inviteCode } });
+
+  const created = await call('POST', '/wishes', { token: ana.token, body: { title: 'Perfume', kind: 'gift', note: 'o azul' } });
+  assert.equal(created.statusCode, 201);
+  assert.equal(created.json().bought, undefined);
+  const id = created.json().id;
+  assert.equal((await call('POST', '/wishes', { token: ana.token, body: { title: ' ', kind: 'gift' } })).statusCode, 400);
+  assert.equal((await call('POST', '/wishes', { token: ana.token, body: { title: 'x', kind: 'carro' } })).statusCode, 400);
+
+  // O par vê a lista da Ana como "partner" e marca comprado.
+  const seen = (await call('GET', '/wishes', { token: leo.token })).json();
+  assert.equal(seen.mine.length, 0);
+  assert.deepEqual(seen.partner[0], { id, title: 'Perfume', kind: 'gift', note: 'o azul', bought: false });
+  assert.equal((await call('POST', `/wishes/${id}/bought`, { token: leo.token, body: { bought: true } })).json().bought, true);
+
+  // A Ana não marca o próprio desejo, e não vê a marca em lugar nenhum.
+  assert.equal((await call('POST', `/wishes/${id}/bought`, { token: ana.token, body: { bought: false } })).statusCode, 404);
+  const mine = await call('GET', '/wishes', { token: ana.token });
+  assert.ok(!mine.body.includes('bought'), 'a resposta do dono não pode ter nem a palavra bought');
+  const edited = await call('PUT', `/wishes/${id}`, { token: ana.token, body: { title: 'Perfume novo', kind: 'gift' } });
+  assert.ok(!edited.body.includes('bought'));
+  assert.equal((await call('GET', '/wishes', { token: leo.token })).json().partner[0].bought, true, 'editar não desmarca');
+
+  // O par não edita nem apaga o que não é dele.
+  assert.equal((await call('PUT', `/wishes/${id}`, { token: leo.token, body: { title: 'x', kind: 'gift' } })).statusCode, 404);
+  await call('DELETE', `/wishes/${id}`, { token: leo.token });
+  assert.equal((await call('GET', '/wishes', { token: ana.token })).json().mine.length, 1);
+  await call('DELETE', `/wishes/${id}`, { token: ana.token });
+  assert.equal((await call('GET', '/wishes', { token: ana.token })).json().mine.length, 0);
+});
