@@ -45,6 +45,12 @@ Política de privacidade, termos, ícone, telas das lojas.
 ## O que só você pode criar
 Projeto no Firebase, conta no AdMob, Apple Developer (US$ 99/ano), Google Play Console (US$ 25), serviços no Render, Neon e Brevo.
 
+## Servidor em produção
+- Render (plano grátis): https://pair-api-ozov.onrender.com, criado pelo `render.yaml`. **Deploy automático** a cada push na `main` do GitHub (vanialadev/pair).
+- Banco: Neon (projeto `pair`, região Oregon), endereço na variável `DATABASE_URL` do Render. O servidor grátis dorme sem uso e a primeira chamada pode levar ~50 s.
+- Falta preencher `FIREBASE_SERVICE_ACCOUNT` no Render (Face ID depois de sair e push). Sem ela o servidor funciona normal, só sem esses dois recursos.
+- Os apps ainda apontam para o servidor local (`API_URL`); trocar para a URL acima ao gerar a versão de teste/produção.
+
 ## Estado do login (Firebase)
 - Feito: cadastro, login e "esqueci a senha" pelo Firebase Auth (API REST, direto no código compartilhado); servidor confere o token do Firebase; Face ID depois de sair via chave do aparelho.
 - Para o Face ID depois de sair funcionar em produção: variável `FIREBASE_SERVICE_ACCOUNT` (chave de serviço em JSON) no Render. Sem ela o app avisa e pede e-mail e senha.
