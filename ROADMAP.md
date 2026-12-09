@@ -46,9 +46,9 @@ Política de privacidade, termos, ícone, telas das lojas.
 Projeto no Firebase, conta no AdMob, Apple Developer (US$ 99/ano), Google Play Console (US$ 25), serviços no Render, Neon e Brevo.
 
 ## Servidor em produção
-- Render (plano grátis): https://pair-api-ozov.onrender.com, criado pelo `render.yaml`. **Deploy automático** a cada push na `main` do GitHub (vanialadev/pair).
+- Render (plano grátis): https://pair-api-ozov.onrender.com, criado pelo `render.yaml`. **Atenção:** o deploy automático por push NÃO está funcionando (o Render não recebe o aviso do GitHub). Por enquanto: Render → pair-api → Manual Deploy → Deploy latest commit. Para consertar: instalar o app do Render no GitHub (Render → Account Settings → GitHub) ou usar o Deploy Hook num GitHub Action.
 - Banco: Neon (projeto `pair`, região Oregon), endereço na variável `DATABASE_URL` do Render. O servidor grátis dorme sem uso e a primeira chamada pode levar ~50 s.
-- Falta preencher `FIREBASE_SERVICE_ACCOUNT` no Render (Face ID depois de sair e push). Sem ela o servidor funciona normal, só sem esses dois recursos.
+- `FIREBASE_SERVICE_ACCOUNT` já está no Render (Face ID depois de sair testado em produção; o push só se confirma em celular real).
 - Os apps ainda apontam para o servidor local (`API_URL`); trocar para a URL acima ao gerar a versão de teste/produção.
 
 ## Estado do login (Firebase)
