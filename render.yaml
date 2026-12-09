@@ -20,14 +20,9 @@ services:
         value: "true"
       - key: FIREBASE_PROJECT_ID
         value: pair-c15a7
+      # Endereço do PostgreSQL (ex.: Neon). Preencha no painel do Render; nunca no git.
       - key: DATABASE_URL
-        fromDatabase:
-          name: pair-db
-          property: connectionString
+        sync: false
       # Chave de serviço do Firebase (JSON em uma linha). Preencha no painel do Render; nunca no git.
       - key: FIREBASE_SERVICE_ACCOUNT
         sync: false
-
-databases:
-  - name: pair-db
-    plan: free
