@@ -48,7 +48,7 @@ Projeto no Firebase, conta no AdMob, Apple Developer (US$ 99/ano), Google Play C
 ## Servidor em produção
 - Render (plano grátis): https://pair-api-ozov.onrender.com, criado pelo `render.yaml`. **Deploy automático:** o Render não recebe o aviso do GitHub, então uma GitHub Action (`.github/workflows/deploy.yml`) chama o Deploy Hook (secret `RENDER_DEPLOY_HOOK`) a cada push que mude `backend/` ou `render.yaml`. Também dá para rodar à mão na aba Actions.
 - Banco: Neon (projeto `pair`, região Oregon), endereço na variável `DATABASE_URL` do Render. O servidor grátis dorme sem uso e a primeira chamada pode levar ~50 s.
-- `FIREBASE_SERVICE_ACCOUNT` já está no Render (Face ID depois de sair testado em produção; o push só se confirma em celular real).
+- `FIREBASE_SERVICE_ACCOUNT` já está no Render (Face ID depois de sair testado em produção; push real confirmado em celular Android (Xiaomi) em 2026-12-09; iOS segue sem APNs).
 - Os apps ainda apontam para o servidor local (`API_URL`); trocar para a URL acima ao gerar a versão de teste/produção.
 
 ## Estado do login (Firebase)
